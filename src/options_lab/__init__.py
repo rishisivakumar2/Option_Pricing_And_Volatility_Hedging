@@ -1,4 +1,5 @@
 """Option pricing and volatility hedging research package.
 
-Milestone 0 establishes packaging only; pricing functions arrive in Milestone 1.
+European analytical pricing is in ``black_scholes``; American numerical pricing
+is in ``finite_difference``; European analytical sensitivities are in ``greeks``.
 """
