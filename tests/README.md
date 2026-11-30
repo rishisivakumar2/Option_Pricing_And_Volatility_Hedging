@@ -10,7 +10,9 @@ expiry, deterministic optimal stopping, grid refinement, domain expansion, input
 validation, and convergence failure. Benchmark sources and numerical tolerances
 are recorded in the tests and `docs/MODEL_SPEC.md`.
 
-Analytical Greek validation and array tests will follow.
+European Greek tests cover fixed references, bump-and-reprice comparisons over
+three step sizes, differentiated put–call parity, the Black–Scholes PDE identity,
+units, and explicit boundary errors. Array tests remain planned work.
 
 Run `python -m pytest` from the repository root with the package and development
 dependencies installed.

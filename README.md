@@ -4,9 +4,9 @@ A Python research project exploring European and American option pricing, volati
 
 ## Status
 
-Scalar European Black–Scholes pricing and a separate finite-difference American option engine are implemented, with input validation, boundary handling, and pricing tests. Analytical Greeks, array pricing, the validation notebook, and automated workflows remain planned work.
+Scalar European Black–Scholes pricing, analytical European Greeks, and a separate finite-difference American option engine are implemented. The executed validation notebook includes independent price benchmarks, Greek comparisons, boundary checks, and plots. Array pricing, automated workflows, and release verification remain planned work.
 
-The current test suite has **228 passing tests**: 107 European pricing tests and 121 American finite-difference tests. Milestone 0 is complete; Milestone 1 remains in progress. See the [milestone checklist](docs/ROADMAP.md) for completed work and the remaining release requirements.
+The current test suite has **323 passing tests**: 107 European pricing tests, 95 European Greek tests, and 121 American finite-difference tests. Milestone 0 is complete; Milestone 1 remains in progress. See the [milestone checklist](docs/ROADMAP.md) for completed work and the remaining release requirements.
 
 ## Pricing example
 
@@ -26,7 +26,30 @@ print(american_option_price(**inputs, space_steps=800, time_steps=1600))
 
 The American engine uses NumPy grids, fully implicit time stepping, and SciPy banded solves with policy iteration for early exercise. It supports constant continuous dividend yield and negative rates. Prices are per underlying unit. Increase both grid resolutions and expand the spatial domain to assess numerical error; the iteration tolerance controls the obstacle solve, not overall price accuracy. See the [model specification](docs/MODEL_SPEC.md#american-finite-difference-extension) for controls, limitations, and benchmark sources.
 
-Both APIs take `T` in years and annual rates/volatility as decimals (`0.20` means 20%). The model assumes constant parameters and frictionless trading. Discrete cash dividends and Greek calculations are not implemented. The American solver returns an approximate scalar price; its default grid does not guarantee a fixed number of accurate decimal places.
+Both pricing APIs take `T` in years and annual rates/volatility as decimals (`0.20` means 20%). The model assumes constant parameters and frictionless trading. Discrete cash dividends and American Greeks are not implemented. The American solver returns an approximate scalar price; its default grid does not guarantee a fixed number of accurate decimal places.
+
+## European Greeks and validation notebook
+
+```python
+from options_lab.greeks import black_scholes_greeks, delta
+
+greeks = black_scholes_greeks(100, 100, 1, 0.04, 0.20, "call")
+print(greeks.delta)       # Approximately 0.617911
+print(greeks.vega / 100)  # Approximately 0.381388 per volatility percentage point
+print(greeks.theta)       # Approximately -5.888522 per year
+```
+
+The module also provides individual `delta`, `gamma`, `theta`, `vega`, and `rho` functions. Theta is calendar-time decay per year; vega and rho are per unit decimal change. Greek calculations require positive maturity and volatility and raise `ValueError` at either zero boundary; the pricing APIs still handle those boundaries.
+
+Open the executed [validation notebook](notebooks/01_black_scholes_validation.ipynb) to inspect benchmark tables, bump-size error analysis, European price/delta/gamma plots, and American grid convergence. Reproduce it with the project environment:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_validation_notebook.py
+```
+
+The runner uses the invoking Python interpreter as its kernel, checks all assertions, saves notebook outputs, and regenerates the PNG files in `figures/`.
+
+![European call and put prices, delta, and gamma against spot](figures/black_scholes_price_delta_gamma.png)
 
 ## Research direction
 
@@ -50,7 +73,7 @@ Use **Python 3.12** (a standard CPython installation), a project-local `.venv`, 
 
 NumPy and SciPy are runtime dependencies. The `dev` extra adds pytest, Matplotlib, JupyterLab, ipykernel, and the package build tool. Setuptools provides the build backend. Dependency ranges are maintained in `pyproject.toml`; `requirements-dev.lock.txt` records the exact versions verified on Windows with Python 3.12. Resolve and verify a new snapshot when upgrading dependencies. The snapshot is a version pin file, not a cross-platform hash lock.
 
-European pricing evaluates the formulas directly with NumPy and SciPy's normal distribution function. The American engine uses `scipy.linalg.solve_banded`. Analytical Greek formulas remain planned work.
+European pricing and Greeks evaluate analytical formulas with NumPy and SciPy's normal distribution function. The American engine uses `scipy.linalg.solve_banded`. Notebook execution uses nbformat, nbclient, and ipykernel from the `dev` extra.
 
 ## Get started on Windows
 
@@ -91,9 +114,13 @@ src/options_lab/
     greeks.py
 tests/
     test_black_scholes.py
+    test_greeks.py
     test_finite_difference.py
     README.md
-notebooks/README.md
+notebooks/
+    01_black_scholes_validation.ipynb
+    README.md
+scripts/run_validation_notebook.py
 examples/README.md
 figures/README.md
 README.md
@@ -102,7 +129,7 @@ docs/
     MODEL_SPEC.md
 ```
 
-Reusable calculations belong in the package; notebooks import the package and explain experiments. Pricing tests are implemented. The validation notebook, executable examples, and automated testing workflow remain planned work.
+Reusable calculations belong in the package; notebooks import the package and explain experiments. Pricing and Greek tests and the executed validation notebook are implemented. Standalone executable examples and the automated testing workflow remain planned work.
 
 ## Milestone completion criteria
 

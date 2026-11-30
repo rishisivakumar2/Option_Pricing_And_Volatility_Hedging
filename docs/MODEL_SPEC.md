@@ -39,7 +39,34 @@ Call = S exp(-qT) N(d1) - K exp(-rT) N(d2)
 Put  = K exp(-rT) N(-d2) - S exp(-qT) N(-d1)
 ```
 
-## European boundary policies and planned Greek behavior
+## Analytical European Greeks
+
+`options_lab.greeks.black_scholes_greeks` accepts the same scalar inputs as the
+European price function and returns an immutable `Greeks` result with `delta`,
+`gamma`, `theta`, `vega`, and `rho` fields. Individual functions with those names
+return a single sensitivity. These are European sensitivities; they do not
+differentiate the American finite-difference solver.
+
+Let `phi` denote the standard-normal density, `eta=+1` for a call and `eta=-1`
+for a put, and let `d1`, `d2` be defined above. For positive T and sigma:
+
+```text
+delta = eta exp(-qT) N(eta d1)
+gamma = exp(-qT) phi(d1) / (S sigma sqrt(T))
+theta = -S exp(-qT) phi(d1) sigma / (2 sqrt(T))
+        + eta q S exp(-qT) N(eta d1)
+        - eta r K exp(-rT) N(eta d2)
+vega  = S exp(-qT) phi(d1) sqrt(T)
+rho   = eta T K exp(-rT) N(eta d2)
+```
+
+Theta is the calendar-time derivative per year, not the remaining-maturity
+derivative. Vega and rho are per unit decimal change; divide by 100 for a
+one-percentage-point change. Fixed standard-case references, price finite
+differences at three bump sizes, differentiated put–call parity, and the
+Black–Scholes PDE identity validate these formulas in `tests/test_greeks.py`.
+
+## European boundary policies
 
 The scalar European implementation returns intrinsic payoff at T = 0. At sigma = 0 and T > 0, it returns the deterministic discounted payoff:
 
@@ -48,7 +75,7 @@ Call = max(S exp(-qT) - K exp(-rT), 0)
 Put  = max(K exp(-rT) - S exp(-qT), 0)
 ```
 
-Define and document Greek behavior separately at these boundaries. Do not silently assign ordinary derivatives at nondifferentiable payoff kinks. Decide whether undefined outputs produce a documented error or an explicitly marked missing value before implementation.
+The Greek API has a uniform smooth-domain policy: require T > 0 and sigma > 0. It raises `ValueError` at T = 0 or sigma = 0 for every Greek, including away from payoff kinks where a particular derivative or one-sided limit could be defined. This explicitly avoids assigning ordinary derivatives at nondifferentiable points or silently choosing a limiting convention. The aggregate and individual Greek functions use the same policy. Invalid financial inputs are validated before checking these boundaries.
 
 The scalar API rejects invalid option types, negative T or sigma, nonpositive S or K, and nonfinite inputs with clear errors. Numeric strings, booleans, complex numbers, and arrays are unsupported. Invalid numeric types raise `TypeError`; invalid domains and option types raise `ValueError`. Specify array broadcasting and invalid-element behavior before adding array support.
 
@@ -74,6 +101,22 @@ Test ordinary parameter combinations and difficult regions. For small option val
 ## Initial demonstration inputs
 
 For S = 100, K = 100, T = 1 year, r = 0.04, sigma = 0.20, q = 0, the European call is approximately 9.9250537173 and the put is approximately 6.0039976325. The tests establish reference prices through separate benchmark constants and independent discounted-payoff quadrature.
+
+## Executed validation notebook
+
+`notebooks/01_black_scholes_validation.ipynb` imports the package and validates
+independent discounted-payoff quadrature, fixed price/Greek references, parity,
+discounted bounds, boundary policies, and bump-and-reprice Greeks over multiple
+step sizes. It explains theta's sign and the units of vega/rho and illustrates
+truncation error versus floating-point cancellation. Price, delta, and gamma
+plots against spot are exported to `figures/`, along with Greek error and American
+grid-convergence figures.
+
+Run `.venv/Scripts/python.exe scripts/run_validation_notebook.py` after installing
+the development extra. The runner executes every code cell in a fresh kernel
+using the invoking interpreter, fails on notebook errors, and saves the executed
+outputs. This verifies the notebook in the current environment; fresh-checkout
+installation and release verification remain separate roadmap tasks.
 
 ## American finite-difference extension
 

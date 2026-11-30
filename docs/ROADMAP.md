@@ -13,7 +13,7 @@ Milestone 0 is complete. The package installs and imports, and exact development
 
 ## Milestone 1 — Analytical Black–Scholes engine
 
-In progress: scalar pricing is complete. Analytical Greeks, array pricing, the validation notebook, automated workflows, and release verification remain open. The current pricing suite has 228 passing tests: 107 European tests and 121 American finite-difference tests.
+In progress: scalar pricing, analytical European Greeks, and the executed validation notebook are complete. Array pricing, automated workflows, and fresh-checkout release verification remain open. The suite has 323 passing tests: 107 European pricing tests, 95 Greek tests, and 121 American finite-difference tests.
 
 ### 1. Pricing
 
@@ -24,10 +24,10 @@ In progress: scalar pricing is complete. Analytical Greeks, array pricing, the v
 
 ### 2. Greeks
 
-- [ ] Implement delta, gamma, theta, vega, and rho.
+- [x] Implement scalar analytical European delta, gamma, theta, vega, and rho.
 - [x] Document units and theta sign convention in `docs/MODEL_SPEC.md`.
-- [ ] Define behavior at payoff kinks and other singular boundaries.
-- [ ] Compare Greeks with finite differences over several step sizes.
+- [x] Define behavior at payoff kinks and other singular boundaries: the Greek API requires positive T and sigma and raises explicit errors at either zero boundary.
+- [x] Compare Greeks with finite differences over several step sizes, including dividends, negative rates, short maturities, and low volatility.
 
 ### 3. Arrays and numerical behavior
 
@@ -39,9 +39,9 @@ In progress: scalar pricing is complete. Analytical Greeks, array pricing, the v
 
 ### 4. Demonstration and release
 
-- [ ] Create a validation notebook with benchmark tables and plots.
-- [ ] Plot call and put prices, delta, and gamma against spot.
-- [ ] Explain analytical versus numerical Greek comparisons.
+- [x] Create and execute `notebooks/01_black_scholes_validation.ipynb` with benchmark tables, assertions, and plots.
+- [x] Plot call and put prices, delta, and gamma against spot; export reproducible PNGs to `figures/`.
+- [x] Explain analytical versus numerical Greek comparisons, theta sign, units, and bump-size truncation/cancellation error.
 - [x] Add installation, example usage, and test instructions.
 - [ ] Configure automated tests for pushes and pull requests.
 - [ ] Verify reproduction from a fresh checkout.
@@ -90,9 +90,9 @@ American finite-difference pricing is implemented as documented above. Remaining
 1. Define package environment and installation (completed in Milestone 0)
 2. Implement European call and put pricing (completed)
 3. Validate scalar pricing identities and boundary cases (completed)
-4. Implement and validate analytical Greeks
+4. Implement and validate scalar analytical European Greeks (completed)
 5. Add array support and numerical stress cases
-6. Build the Black–Scholes validation notebook
+6. Build and execute the Black–Scholes validation notebook (completed)
 7. Add automated testing and prepare v0.1.0
 8. Implement and validate American finite-difference pricing (completed)
 
